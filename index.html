@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《地理科学导论》知识结构思维导图</title>
+<style>
+  :root{
+    --bg:#f8f7f3;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --c1:#0f766e;
+    --c2:#b45309;
+    --c3:#15803d;
+    --c4:#6d28d9;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 16% 8%, rgba(15,118,110,.05), transparent 40%),
+      radial-gradient(circle at 84% 6%, rgba(180,83,9,.05), transparent 38%),
+      radial-gradient(circle at 50% 96%, rgba(109,40,217,.05), transparent 44%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 顶部 ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 26px;
+    padding:14px 26px 12px;
+    background:rgba(248,247,243,.94);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid #e6e2d9;
+  }
+  .brand{flex:1;min-width:260px;}
+  .brand h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.6px;}
+  .brand .rule{width:38px;height:2px;background:var(--c1);margin:7px 0 6px;opacity:.65;}
+  .brand p{margin:0;font-size:12px;color:var(--muted);letter-spacing:.3px;line-height:1.7;}
+
+  .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;}
+  .btn{
+    border:1px solid #ddd8cc;background:#fff;color:#374151;
+    font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;
+    font-family:inherit;transition:.16s;line-height:1.2;
+  }
+  .btn:hover{background:#f4f0e8;border-color:#cfc9ba;}
+  .search{position:relative;}
+  .search input{
+    width:210px;padding:7px 12px 7px 30px;border-radius:8px;
+    border:1px solid #ddd8cc;background:#fff;font-size:12.5px;font-family:inherit;
+    color:var(--ink);outline:none;transition:.16s;
+  }
+  .search input:focus{border-color:#9aa7b8;box-shadow:0 0 0 3px rgba(36,50,68,.07);}
+  .search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;opacity:.4;}
+  .zoomgrp{display:flex;align-items:center;border:1px solid #ddd8cc;border-radius:8px;overflow:hidden;background:#fff;}
+  .zoomgrp button{border:0;background:transparent;width:30px;height:31px;cursor:pointer;font-size:15px;color:#374151;font-family:inherit;}
+  .zoomgrp button:hover{background:#f4f0e8;}
+  .zoomgrp span{font-size:11.5px;color:#6b7280;padding:0 6px;min-width:44px;text-align:center;cursor:pointer;}
+
+  /* ---------- 画布 ---------- */
+  .viewport{overflow:auto;padding:24px 24px 40px;max-height:calc(100vh - 132px);}
+  .spacer{position:relative;margin:0 auto;}
+  .canvas{position:absolute;left:0;top:0;transform-origin:0 0;padding:8px;display:flex;align-items:center;width:max-content;}
+  svg#lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;}
+
+  /* ---------- 节点 ---------- */
+  .node{display:flex;align-items:center;position:relative;}
+  .node > .kids{display:flex;flex-direction:column;gap:11px;padding-left:38px;position:relative;}
+  .node.collapsed > .kids{display:none;}
+
+  .card{
+    position:relative;display:flex;align-items:center;gap:8px;
+    padding:9px 12px;border-radius:9px;background:#fff;
+    border:1px solid #e3ded2;border-left:4px solid var(--c, #64748b);
+    box-shadow:0 1px 2px rgba(31,41,55,.05), 0 6px 14px -12px rgba(31,41,55,.3);
+    font-size:13px;line-height:1.5;color:#26303d;
+    word-break:break-word;
+    transition:box-shadow .18s,background .18s;
+  }
+  .card .txt{flex:1;}
+
+  .card.d0{width:218px;padding:15px 15px;font-weight:700;font-size:15px;border:0;
+    background:linear-gradient(145deg,#2b3c50,#1c2836);color:#fff;
+    box-shadow:0 12px 28px -16px rgba(20,30,44,.85);}
+  .card.d0 .sub{display:block;font-size:11px;font-weight:400;color:#a8b6c6;margin-top:5px;letter-spacing:.2px;}
+
+  .card.d1{width:212px;font-weight:700;font-size:13px;color:#fff;border:0;
+    background:linear-gradient(155deg,var(--c),var(--c));
+    box-shadow:0 8px 20px -14px rgba(20,30,44,.65);}
+  .card.d2{width:232px;font-weight:700;font-size:13px;background:#fff;}
+  .card.d3{width:246px;font-weight:400;font-size:12px;background:#fbfaf4;border-left-width:3px;}
+  .card.d4{width:194px;font-size:11.3px;color:#4b5563;background:#f3f1e9;border-left-width:2px;}
+
+  .card.tip{background:#fdfdfa;border:1px dashed #d9d3c4;border-left:4px solid var(--c);}
+  .card.tip .txt{font-size:11.8px;color:#6b7280;font-style:normal;line-height:1.6;}
+
+  .toggle{
+    flex:none;width:16px;height:16px;border-radius:50%;
+    border:1px solid rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;
+    font-size:10px;line-height:1;cursor:pointer;user-select:none;
+    background:rgba(255,255,255,.9);color:#4b5563;transition:transform .2s,background .18s;
+  }
+  .card.d1 .toggle{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.18);color:#fff;}
+  .node.collapsed .toggle{transform:rotate(-90deg);}
+  .toggle:hover{background:#fff;}
+
+  .card.hit{background:#fff3c4 !important;box-shadow:0 0 0 3px rgba(250,204,21,.45) !important;color:#3a2c00 !important;}
+  .hov .card{}
+
+  footer{padding:10px 26px 22px;color:#8a8578;font-size:11.5px;line-height:1.8;border-top:1px solid #eae5da;}
+  footer b{color:#5d6b7a;font-weight:600;}
+
+  @media (max-width:820px){
+    header{padding:11px 14px 10px;}
+    .brand h1{font-size:16px;}
+    .search input{width:150px;}
+    .viewport{padding:14px 10px 34px;max-height:calc(100vh - 190px);}
+    .byline{width:100%;}
+  }
+  @media print{
+    header{position:static;}
+    .tools{display:none;}
+    .viewport{overflow:visible;max-height:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>《地理科学导论》知识结构思维导图</h1>
+    <div class="rule"></div>
+    <p>教材：白光润、高峻、卢松 主编《地理科学导论》（第二版）· 高等教育出版社 2023<br>
+       主线：一元地理科学观 —— 地球系统为基，空间与环境为两翼，思想方法为纲</p>
+  </div>
+  <div class="tools">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索知识点，如 区位、地带性">
+    </div>
+    <button class="btn" id="expandAll">全部展开</button>
+    <button class="btn" id="collapseAll">全部收起</button>
+    <button class="btn" id="fitBtn">适应窗口</button>
+    <div class="zoomgrp">
+      <button id="zoomOut" title="缩小">−</button>
+      <span id="zoomVal" title="点击恢复 100%">100%</span>
+      <button id="zoomIn" title="放大">＋</button>
+    </div>
+  </div>
+</header>
+
+<main class="viewport" id="viewport">
+  <div class="spacer" id="spacer">
+    <div class="canvas" id="canvas">
+      <svg id="lines"></svg>
+      <div id="tree"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <b>使用说明：</b>点击卡片右侧小圆点（或卡片本身）展开下一层；默认展开到「节」，点开可查看该节目的知识点与细分条目。搜索框可定位关键词，「适应窗口」一键查看全图，滚动条可拖动浏览。<br>
+  <b>内容说明：</b>结构依教材第二版四章十八节编排，节点为各节目的核心概念与理论要点，供课堂复习与作业提交使用。
+</footer>
+
+<script>
+/* ================= 数据：第二版知识结构 ================= */
+const DATA = {
+  t: "地理科学导论",
+  sub: "第二版 · 一元地理科学观",
+  c: [
+    { t: "第1章 地球系统", c: [
+      { t: "本章主线：从宇宙环境到地球整体，再到表层系统，建立地理过程的物质与能量基础", tip: true },
+      { t: "第1节 宇宙中的地球", c: [
+        { t: "宇宙的构成", c: ["总星系","恒星系","类星体","恒星","行星","卫星","星云与星际物质"] },
+        { t: "地球在宇宙中的位置", c: ["银河系","太阳系","距太阳第三颗行星——只有一个地球"] }
+      ]},
+      { t: "第2节 宇宙因素的地理效应", c: [
+        { t: "太阳的地理效应", c: ["太阳辐射：地表能量总来源","太阳活动（黑子、耀斑）的影响"] },
+        { t: "月球的地理效应", c: ["引潮力与潮汐","月相变化","稳定地轴倾角"] },
+        { t: "其他宇宙因素", c: ["小行星与陨石","宇宙射线"] }
+      ]},
+      { t: "第3节 地球的整体性质", c: [
+        { t: "形状、大小与质量", c: ["两极稍扁的椭球体","地理意义：纬度、五带、重力差异"] },
+        { t: "固体地球的圈层结构", c: ["地核","地幔","地壳（莫霍面、古登堡面）"] },
+        { t: "物理性质", c: ["地球重力","地磁与磁偏角","地热与地温梯度"] },
+        { t: "化学成分", c: ["地壳元素丰度（O、Si、Al、Fe…）"] },
+        { t: "地球的运动", c: ["自转：昼夜交替、地转偏向","公转：四季更替、五带划分"] },
+        { t: "地理坐标与时间", c: ["经纬网","时区","国际日期变更线"] },
+        { t: "地球的演化", c: ["系统演化过程","演化特征","过程的时间与空间尺度"] }
+      ]},
+      { t: "第4节 地球表层系统", c: [
+        { t: "地球表层的构造", c: ["岩石圈","水圈","大气圈","生物圈","智慧圈"] },
+        { t: "能量转换与物质循环", c: ["太阳能驱动的能量转换","水循环","生物地球化学循环"] },
+        { t: "人类对地理环境的影响", c: ["对岩石圈","对大气圈","对水圈","对生物圈"] }
+      ]}
+    ]},
+    { t: "第2章 地理空间", c: [
+      { t: "本章主线：空间是地理学的第一视角——先看分异规律，再看空间组织理论（区位、行为、区域、地缘）", tip: true },
+      { t: "第1节 地域分异规律", c: [
+        { t: "纬度地带性", c: ["热量随纬度递变","气候、植被、土壤的带状更替","对人类生理与经济活动的影响"] },
+        { t: "海陆梯度地带性", c: ["水分由沿海向内陆递减","经度方向的自然带更替"] },
+        { t: "垂直带性", c: ["海拔升高引起温度与降水变化","山地垂直自然带","雪线、林线"] },
+        { t: "非地带性", c: ["地形起伏","洋流性质","海陆轮廓与距海远近"] }
+      ]},
+      { t: "第2节 区位理论", c: [
+        { t: "区位与区位论", c: ["区位＝位置＋人类活动的空间选择"] },
+        { t: "产业区位论", c: ["韦伯工业区位：运费、劳动力、集聚"] },
+        { t: "非工业区位", c: ["商业与服务业的区位选择","农业区位"] },
+        { t: "中心地理论", c: ["克里斯塔勒：六边形市场区","中心地等级体系"] },
+        { t: "空间相互作用与空间扩散", c: ["距离衰减","引力模型","扩散的类型与过程"] }
+      ]},
+      { t: "第3节 行为地理理论", c: [
+        { t: "环境认知", c: ["环境意象","认知地图"] },
+        { t: "行为矩阵", c: ["信息占有与决策能力"] },
+        { t: "空间偏好", c: ["居住、消费与迁移偏好"] },
+        { t: "时间地理学", c: ["时空路径","能力、组合、权威三类制约"] }
+      ]},
+      { t: "第4节 区域理论", c: [
+        { t: "区域与区域研究", c: ["区域的概念与划分","区域分析与区域调查"] },
+        { t: "区域发展理论", c: ["增长极","梯度推移","累积因果"] },
+        { t: "区域演化理论", c: ["发展阶段","结构转型与空间重构"] },
+        { t: "经济全球化与区域经济集团化", c: ["全球产业链","区域经济集团与地缘经济"] }
+      ]},
+      { t: "第5节 地缘理论", c: [
+        { t: "地缘与地缘政治", c: ["地理位置与国家战略"] },
+        { t: "近代地缘政治思想", c: ["海权论","陆权论","边缘地带说"] },
+        { t: "二战后格局与战略演变", c: ["冷战格局","多极化与战略调整"] },
+        { t: "边缘带与破碎带", c: ["世界地缘热点","冲突与破碎地带"] },
+        { t: "中国的地缘战略", c: ["周边安全环境","一带一路与开放格局"] }
+      ]}
+    ]},
+    { t: "第3章 人类活动与地理环境", c: [
+      { t: "本章主线：人地关系是地理学的价值归宿——从环境决定到人地协调、可持续发展", tip: true },
+      { t: "第1节 人地关系理论", c: [
+        { t: "第一思潮：文明与环境关系论", c: ["环境决定论","或然论（可能论）"] },
+        { t: "第二思潮：进化与环境关系论", c: ["人类生态学","适应与选择"] },
+        { t: "第三思潮：发展与环境关系论", c: ["人地协调","发展与环境的统一"] }
+      ]},
+      { t: "第2节 可持续发展理论", c: [
+        { t: "发展与环境关系的大讨论", c: ["《增长的极限》","环境与发展的国际争论"] },
+        { t: "可持续发展理论的基本内涵", c: ["代际公平与代内公平","经济—社会—生态三支柱"] },
+        { t: "现代地理学对可持续发展的研究", c: ["区域可持续性评价","资源环境承载力","人地系统调控"] }
+      ]},
+      { t: "第3节 文化生态理论", c: [
+        { t: "导言", c: ["文化生态学的学科定位"] },
+        { t: "文化生态学的重要研究问题", c: ["生计方式与环境","文化适应","生态伦理"] },
+        { t: "文化整合", c: ["文化要素的整体协调"] }
+      ]}
+    ]},
+    { t: "第4章 地理科学思想与方法", c: [
+      { t: "本章主线：从知识到学科——史（发展）、派（流派）、体（体系）、法（方法）、用（社会价值）", tip: true },
+      { t: "第1节 地理科学发展简史", c: [
+        { t: "古代地理学", c: ["地志、地图与游记","《禹贡》《山海经》等典籍"] },
+        { t: "近代地理学", c: ["洪堡与李特尔","科学地理学的建立"] },
+        { t: "现代地理学", c: ["计量革命","遥感与 GIS","全球变化与可持续研究"] }
+      ]},
+      { t: "第2节 地理科学的思想流派", c: [
+        { t: "区域学派", c: ["区域差异与区域综合"] },
+        { t: "景观学派", c: ["景观形态与景观生态"] },
+        { t: "环境生态学派", c: ["人地系统与生态视角"] },
+        { t: "空间学派", c: ["空间结构与空间过程"] },
+        { t: "社会学派", c: ["社会空间与人文关怀"] }
+      ]},
+      { t: "第3节 研究对象、性质、体系和特征", c: [
+        { t: "地理科学的研究对象", c: ["地球表层：自然—人文复合系统"] },
+        { t: "地理科学的科学性质", c: ["交叉性","综合性"] },
+        { t: "地理科学的科学体系", c: ["自然地理","人文地理","地理技术（一元地理观）"] },
+        { t: "地理科学的特征", c: ["区域性","综合性"] }
+      ]},
+      { t: "第4节 地理科学的科学方法", c: [
+        { t: "地理科学的方法论", c: ["系统论","人地协调观","尺度思想"] },
+        { t: "一般科学方法", c: ["归纳与演绎","类比","假说与检验"] },
+        { t: "地理科学研究方法", c: ["野外观测与定位实验","遥感与 GIS、GPS","数理统计与空间模型"] }
+      ]},
+      { t: "第5节 地理科学与社会发展", c: [
+        { t: "与经济建设", c: ["国土空间规划","资源调查与评价","灾害防治"] },
+        { t: "与科学文化发展", c: ["地理素养","全球视野与国情认识"] }
+      ]},
+      { t: "第6节 新时代的地理科学", c: [
+        { t: "时代的特征", c: ["生态时代","信息时代","全球时代"] },
+        { t: "现代地理科学面临的挑战", c: ["空间问题","环境问题","区域社会文化问题"] },
+        { t: "现代地理学的特征", c: ["统一地理学","综合的科学","全球地理学","建设地理学","高技术地理学"] },
+        { t: "现代地理学的重大研究任务", c: ["人类扰动下的地理过程","全球变化与区域响应","社会空间重构","地理信息与实验技术"] },
+        { t: "中国现代地理科学发展展望", c: ["中国地理学的走向","走向世界的地理学"] }
+      ]}
+    ]}
+  ]
+};
+
+const HEX = ["#0f766e","#b45309","#15803d","#6d28d9"];
+
+/* ================= 渲染 ================= */
+let uid = 0;
+const nodes = [];
+
+function render(node, depth, colorIdx, parent){
+  const id = "n" + (uid++);
+  const el = document.createElement("div");
+  el.className = "node d" + depth;
+  el.dataset.id = id;
+
+  const card = document.createElement("div");
+  card.className = "card d" + depth + (node.tip ? " tip" : "");
+
+  const txt = document.createElement("div");
+  txt.className = "txt";
+  if (depth === 0){
+    txt.innerHTML = '<span>' + node.t + '</span><span class="sub">' + (node.sub || "") + '</span>';
+  } else {
+    txt.textContent = node.t;
+  }
+  card.appendChild(txt);
+
+  const kids = Array.isArray(node.c) ? node.c : [];
+  const hasKids = kids.length > 0;
+
+  if (hasKids && depth > 0){
+    const tg = document.createElement("div");
+    tg.className = "toggle";
+    tg.textContent = "▾";
+    card.appendChild(tg);
+    tg.addEventListener("click", (e) => {
+      e.stopPropagation();
+      el.classList.toggle("collapsed");
+      requestDraw();
+    });
+    card.addEventListener("click", () => {
+      el.classList.toggle("collapsed");
+      requestDraw();
+    });
+    card.style.cursor = "pointer";
+  }
+
+  if (depth >= 1) card.style.setProperty("--c", HEX[colorIdx]);
+  el.appendChild(card);
+
+  const rec = {id, el, card, depth, color: HEX[colorIdx], hasKids};
+
+  if (hasKids){
+    const kEl = document.createElement("div");
+    kEl.className = "kids";
+    kids.forEach((k, i) => {
+      const child = (typeof k === "string") ? { t: k } : k;
+      const ci = depth === 0 ? i % 4 : colorIdx;
+      kEl.appendChild(render(child, depth + 1, ci, rec));
+    });
+    el.appendChild(kEl);
+    rec.kids = kEl;
+    if (depth >= 2){
+      el.classList.add("collapsed");
+    }
+  }
+
+  nodes.push(rec);
+  return el;
+}
+
+/* ================= 连线 ================= */
+function draw(){
+  const canvas = document.getElementById("canvas");
+  const svg = document.getElementById("lines");
+  const cRect = canvas.getBoundingClientRect();
+  const z = zoom;
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.innerHTML = "";
+
+  const NS = "http://www.w3.org/2000/svg";
+  nodes.forEach(n => {
+    if (!n.hasKids || n.el.classList.contains("collapsed")) return;
+    if (!n.card.getClientRects().length) return;
+    const pR = n.card.getBoundingClientRect();
+    const x1 = (pR.right - cRect.left) / z;
+    const y1 = (pR.top + pR.height / 2 - cRect.top) / z;
+    Array.from(n.kids.children).forEach(kEl => {
+      const rec = nodes.find(x => x.id === kEl.dataset.id);
+      if (!rec || !rec.card.getClientRects().length) return;
+      const kR = rec.card.getBoundingClientRect();
+      const x2 = (kR.left - cRect.left) / z;
+      const y2 = (kR.top + kR.height / 2 - cRect.top) / z;
+      if (x2 <= x1) return;
+      const dx = Math.min(34, (x2 - x1) * 0.55);
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2);
+      path.setAttribute("stroke", rec.color);
+      path.setAttribute("stroke-width", n.depth === 0 ? 2 : 1.4);
+      path.setAttribute("stroke-opacity", n.depth === 0 ? "0.75" : "0.5");
+      path.setAttribute("fill", "none");
+      svg.appendChild(path);
+    });
+  });
+}
+
+let rafId = null;
+function requestDraw(){
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(() => { rafId = null; syncSpacer(); draw(); });
+}
+
+/* ================= 缩放 ================= */
+let zoom = 1;
+function applyZoom(){
+  const canvas = document.getElementById("canvas");
+  canvas.style.transform = "scale(" + zoom + ")";
+  document.getElementById("zoomVal").textContent = Math.round(zoom * 100) + "%";
+  requestDraw();
+}
+function syncSpacer(){
+  const canvas = document.getElementById("canvas");
+  const spacer = document.getElementById("spacer");
+  spacer.style.width = (canvas.offsetWidth * zoom) + "px";
+  spacer.style.height = (canvas.offsetHeight * zoom) + "px";
+}
+function fitToWindow(){
+  const canvas = document.getElementById("canvas");
+  const availW = window.innerWidth - 90;
+  const availH = window.innerHeight - 170;
+  let z = Math.min(1.2, availW / canvas.offsetWidth, availH / canvas.offsetHeight);
+  z = Math.max(0.4, Math.round(z * 20) / 20);
+  zoom = z;
+  applyZoom();
+}
+
+/* ================= 初始化 ================= */
+document.getElementById("tree").appendChild(render(DATA, 0, 0, null));
+
+document.getElementById("expandAll").addEventListener("click", () => {
+  nodes.forEach(n => { if (n.hasKids) n.el.classList.remove("collapsed"); });
+  requestDraw();
+});
+document.getElementById("collapseAll").addEventListener("click", () => {
+  nodes.forEach(n => { if (n.hasKids && n.depth >= 2) n.el.classList.add("collapsed"); });
+  requestDraw();
+});
+document.getElementById("zoomIn").addEventListener("click", () => {
+  zoom = Math.min(1.6, Math.round((zoom + 0.1) * 10) / 10); applyZoom();
+});
+document.getElementById("zoomOut").addEventListener("click", () => {
+  zoom = Math.max(0.4, Math.round((zoom - 0.1) * 10) / 10); applyZoom();
+});
+document.getElementById("zoomVal").addEventListener("click", () => { zoom = 1; applyZoom(); });
+document.getElementById("fitBtn").addEventListener("click", fitToWindow);
+
+/* ================= 搜索 ================= */
+let savedStates = null;
+const q = document.getElementById("q");
+
+q.addEventListener("input", () => {
+  const kw = q.value.trim();
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("hit"));
+
+  if (!kw){
+    if (savedStates){
+      nodes.forEach(n => n.el.classList.toggle("collapsed", savedStates[n.id]));
+      savedStates = null;
+      requestDraw();
+    }
+    return;
+  }
+  if (!savedStates){
+    savedStates = {};
+    nodes.forEach(n => {
+      savedStates[n.id] = n.el.classList.contains("collapsed");
+      if (n.hasKids) n.el.classList.remove("collapsed");
+    });
+  }
+  const hits = [];
+  nodes.forEach(n => {
+    if (n.card.innerText.toLowerCase().includes(kw.toLowerCase())){
+      n.card.classList.add("hit");
+      hits.push(n);
+    }
+  });
+  requestDraw();
+  if (hits.length) hits[0].card.scrollIntoView({behavior:"smooth", block:"center", inline:"center"});
+});
+
+/* ================= 自适应 ================= */
+window.addEventListener("resize", requestDraw);
+window.addEventListener("load", () => {
+  const canvas = document.getElementById("canvas");
+  const availW = window.innerWidth - 90;
+  if (canvas.offsetWidth > availW){
+    zoom = Math.max(0.45, Math.round((availW / canvas.offsetWidth) * 20) / 20);
+    applyZoom();
+  }
+});
+applyZoom();
+setTimeout(() => { syncSpacer(); draw(); }, 120);
+</script>
+</body>
+</html>
